@@ -8,7 +8,7 @@ public class BossController : Character
     public NavMeshAgent agent;
     public Transform player;
     //same idea as the player, these are the different states the boss can be in.
-    private enum BossState
+    protected enum BossState
     {
         Chase,
         Windup,
@@ -20,14 +20,45 @@ public class BossController : Character
     public float windupDuration = 1f;
     public float attackDuration = 0.2f;
     public float recoveryDuration = 1.5f;
-    private float stateTimeRemaining = 0f;
+    protected float stateTimeRemaining = 0f;
     public PlayerController playerController;
     public int attackDamage = 10;
     public float attackRange = 6.5f;
     public float stunDuration = 2f;
     public GameManager gameManager;
     public Slider healthBar;
-    public Animator weaponAnimator;
+    protected virtual void OnStateChanged()
+    {
+        //child bosses can respond when their state changes.
+    }
+    protected virtual BossState GetStateAfterAttack()
+    {
+        return BossState.Recover;
+    }
+
+    public virtual void OnAttackHit()
+    {
+        //most bosses dont need extra behavior after hitting the player.
+    }
+    public virtual void UpdateWindup()
+    {
+        //bosses can do something while preparing their attack.
+    }
+    public virtual bool MoveIntoPosition()
+    {
+        agent.SetDestination(player.position);
+
+        float distance = Vector3.Distance(transform.position, player.position);
+        return distance <= agent.stoppingDistance + 0.5f;
+    }
+    public virtual void UpdateAttack()
+    {
+        //bosses can do something each frame while attacking.
+    }
+    public virtual void StopAnimation()
+    {
+        //bosses with animations can decide how to stop them.
+    }
     public virtual void StopAttack()
     {
         //each boss can stop its own attack behavior.
@@ -58,10 +89,10 @@ public class BossController : Character
         healthBar.value = health;
     }
     //boss starts by chasing the player.
-    private BossState currentState = BossState.Chase;
+    protected BossState currentState = BossState.Chase;
     //just like the player script, state changes go through this function.
 
-    private void SetState(BossState newState)
+    protected void SetState(BossState newState)
     {
         if (currentState == newState)
         {
@@ -75,6 +106,7 @@ public class BossController : Character
         }
 
         currentState = newState;
+        OnStateChanged();
 
         if (currentState == BossState.Chase)
         {
@@ -111,17 +143,17 @@ public class BossController : Character
             //a successful parry stops both movement and the weapon animation.
             agent.isStopped = true;
             stateTimeRemaining = stunDuration;
-            weaponAnimator.speed = 0f;
+            StopAnimation();
         }
         else if (currentState == BossState.Dead)
         {
             agent.isStopped = true;
             gameManager.EndGame(true);
-            weaponAnimator.speed = 0f;
+            StopAnimation();
         }
     }
     //the player calls this after a successful parry.
-    public void GetParried()
+    public virtual void GetParried()
     {
         if (currentState == BossState.Dead)
         {
@@ -131,7 +163,7 @@ public class BossController : Character
         SetState(BossState.Stunned);
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    protected void Start()
+    protected virtual void Start()
     {
         healthBar.maxValue = health;
         healthBar.value = health;
@@ -150,18 +182,21 @@ public class BossController : Character
 
         if (currentState == BossState.Chase)
         {
-            //updates the destination so the boss follows the player as they move.
-            agent.SetDestination(player.position);
-
-            float distance = Vector3.Distance(transform.position, player.position);
-            //the extra 0.5 gives a little room around the stopping distance so the boss can begin attacking without needing to get perfectly close.
-            if (distance <= agent.stoppingDistance + 0.5f)
+            if (MoveIntoPosition() == true)
             {
                 nextState = BossState.Windup;
             }
         }
         else
         {
+            if (currentState == BossState.Windup)
+            {
+                UpdateWindup();
+            }
+            if (currentState == BossState.Attack)
+            {
+                UpdateAttack();
+            }
             //the other living states use a countdown to decide when they finish
             stateTimeRemaining = stateTimeRemaining - Time.deltaTime;
 
@@ -173,7 +208,7 @@ public class BossController : Character
                 }
                 else if (currentState == BossState.Attack)
                 {
-                    nextState = BossState.Recover;
+                    nextState = GetStateAfterAttack();
                 }
                 else if (currentState == BossState.Recover)
                 {

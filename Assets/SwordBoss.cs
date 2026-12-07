@@ -3,8 +3,11 @@ public class SwordBoss : BossController
 {
     public float sideSwingWindupDuration = 1f;
     public BossWeapon weapon;
-
-
+    public Animator weaponAnimator;
+    public override void StopAnimation()
+    {
+        weaponAnimator.speed = 0f;
+    }
     public override float PrepareAttack()
     {
         //restores the animation speed in case a parry froze it.

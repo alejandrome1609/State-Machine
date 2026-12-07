@@ -12,6 +12,10 @@ public class GameManager : MonoBehaviour
     public GameObject bossHealthBar;
 
     private bool gameEnded = false;
+    public void ReturnToMenu()
+    {
+        SceneManager.LoadScene("BossSelect");
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()

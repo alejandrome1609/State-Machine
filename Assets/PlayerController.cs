@@ -45,7 +45,7 @@ public class PlayerController : Character
     public float blockProtectionDelay = 0.2f;
     private float blockTimeHeld = 0f;
     public PlayerWeapon weapon;
-    
+
     //different states our player can be in.
     private enum PlayerState
     {

@@ -42,15 +42,19 @@ public class BossWeapon : GenericThing
         {
             return;
         }
-
-        PlayerController hitPlayer =
-            other.GetComponentInParent<PlayerController>();
+        //touching the player's weapon trigger doesnt count as hitting their body.
+        if (other.isTrigger == true)
+        {
+            return;
+        }
+        PlayerController hitPlayer = other.GetComponentInParent<PlayerController>();
 
         if (hitPlayer != null)
         {
             //mark the hit first, since TakeDamage could trigger a parry.
             alreadyHit = true;
             hitPlayer.TakeDamage(damage);
+            owner.OnAttackHit();
         }
     }
 }
