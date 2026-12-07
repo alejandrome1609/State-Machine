@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.UI;
 
-public class BossController : MonoBehaviour
+public class BossController : Character
 {
     //recieved feedback that the boss should actually follow the player, so, these references here are the navmesh agent that moves our boss and the player it follows.
     public NavMeshAgent agent;
@@ -25,25 +25,34 @@ public class BossController : MonoBehaviour
     public int attackDamage = 10;
     public float attackRange = 6.5f;
     public float stunDuration = 2f;
-    public int health = 300;
     public GameManager gameManager;
     public Slider healthBar;
     public Animator weaponAnimator;
-    public float sideSwingWindupDuration = 1f;
+    public virtual void StopAttack()
+    {
+        //each boss can stop its own attack behavior.
+    }
+    public virtual float PrepareAttack()
+    {
+        return windupDuration;
+    }
+    public virtual void PerformAttack()
+    {
+        //each boss type will decide what its attack does.
+    }
     //the player calls this when landing an attack, passing in how much damage it does.
-    public void TakeDamage(int damage)
+    public override void TakeDamage(int damage)
     {
         if (currentState == BossState.Dead)
         {
             return;
         }
 
-        health = health - damage;
+        base.TakeDamage(damage);
 
         //keeps health from showing negative numbers and enters the dead state.
         if (health <= 0)
         {
-            health = 0;
             SetState(BossState.Dead);
         }
         healthBar.value = health;
@@ -51,11 +60,18 @@ public class BossController : MonoBehaviour
     //boss starts by chasing the player.
     private BossState currentState = BossState.Chase;
     //just like the player script, state changes go through this function.
+
     private void SetState(BossState newState)
     {
         if (currentState == newState)
         {
             return;
+        }
+
+        //leaving Attack turns off whatever attack this boss was doing.
+        if (currentState == BossState.Attack)
+        {
+            StopAttack();
         }
 
         currentState = newState;
@@ -66,36 +82,24 @@ public class BossController : MonoBehaviour
         }
         else if (currentState == BossState.Windup)
         {
-            //boss stops walking while preparing an attack. also restores animation speed in case a parry froze it earlier.
             agent.isStopped = true;
-            weaponAnimator.speed = 1f;
-            //this picks either 0 or 1, since the upper number isnt included for integers. we only pick when entering windup
-            int attackChoice = Random.Range(0, 2);
 
-            if (attackChoice == 0)
+            //faces the player once when preparing a new attack.
+            Vector3 playerDirection = player.position - transform.position;
+            playerDirection.y = 0f;
+
+            if (playerDirection != Vector3.zero)
             {
-                //overhead takes longer to reach the hit, so it gets its own timer.
-                stateTimeRemaining = windupDuration;
-                weaponAnimator.Play("BossOverhead", 0, 0f);
+                transform.rotation = Quaternion.LookRotation(playerDirection);
             }
-            else
-            {
-                //same thing, but with the side swing and its shorter windup.
-                stateTimeRemaining = sideSwingWindupDuration;
-                weaponAnimator.Play("BossSideSwing", 0, 0f);
-            }
+
+            stateTimeRemaining = PrepareAttack();
         }
         else if (currentState == BossState.Attack)
         {
             agent.isStopped = true;
             stateTimeRemaining = attackDuration;
-            //checks if the player is close enough at the moment the attack lands.
-            float distance = Vector3.Distance(transform.position, player.position);
-
-            if (distance <= attackRange)
-            {
-                playerController.TakeDamage(attackDamage);
-            }
+            PerformAttack();
         }
         else if (currentState == BossState.Recover)
         {
@@ -127,14 +131,14 @@ public class BossController : MonoBehaviour
         SetState(BossState.Stunned);
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    protected void Start()
     {
         healthBar.maxValue = health;
         healthBar.value = health;
     }
 
     // Update is called once per frame
-    void Update()
+    protected void Update()
     {
         //dead bosses shouldnt be chasing or attacking anyone lol.
         if (currentState == BossState.Dead)

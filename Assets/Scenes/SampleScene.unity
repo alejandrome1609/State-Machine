@@ -206,6 +206,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64c863b9345fe4bcd9244a85b063d218, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  displayName: 
+  health: 100
   animator: {fileID: 11681104}
   controller: {fileID: 11681107}
   boss: {fileID: 564552277}
@@ -213,9 +215,8 @@ MonoBehaviour:
   attackDuration: 1
   raiseDuration: 1.23
   heavyAttackDuration: 3.6
-  health: 100
   parryDuration: 0.08
-  bossController: {fileID: 564552278}
+  bossController: {fileID: 564552280}
   attackHitDelay: 0.7
   attackDamage: 10
   attackRange: 6.5
@@ -1762,7 +1763,7 @@ GameObject:
   - component: {fileID: 564552275}
   - component: {fileID: 564552274}
   - component: {fileID: 564552279}
-  - component: {fileID: 564552278}
+  - component: {fileID: 564552280}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -1865,32 +1866,6 @@ Transform:
   - {fileID: 1844490746}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
---- !u!114 &564552278
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 564552273}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 83b18bb766756d94db7b383cd0e40ac6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  agent: {fileID: 564552279}
-  player: {fileID: 11681108}
-  windupDuration: 1.333
-  attackDuration: 0.2
-  recoveryDuration: 3
-  playerController: {fileID: 11681106}
-  attackDamage: 25
-  attackRange: 6.5
-  stunDuration: 4
-  health: 400
-  gameManager: {fileID: 1307857313}
-  healthBar: {fileID: 1972343394}
-  weaponAnimator: {fileID: 20888474}
-  sideSwingWindupDuration: 1
 --- !u!195 &564552279
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -1913,6 +1888,33 @@ NavMeshAgent:
   m_BaseOffset: 0.48
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &564552280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 564552273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7452eaef91524b14b8bcddb40897de4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SwordBoss
+  displayName: 
+  health: 400
+  agent: {fileID: 564552279}
+  player: {fileID: 11681108}
+  windupDuration: 1.333
+  attackDuration: 0.2
+  recoveryDuration: 3
+  playerController: {fileID: 11681106}
+  attackDamage: 25
+  attackRange: 6.5
+  stunDuration: 4
+  gameManager: {fileID: 1307857313}
+  healthBar: {fileID: 1972343394}
+  weaponAnimator: {fileID: 20888474}
+  sideSwingWindupDuration: 1
 --- !u!1001 &610625633
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8591,7 +8593,7 @@ MonoBehaviour:
   resultPanel: {fileID: 2131887670}
   resultText: {fileID: 444971390}
   playerController: {fileID: 11681106}
-  bossController: {fileID: 564552278}
+  bossController: {fileID: 564552280}
   playerHealthBar: {fileID: 1884616435}
   bossHealthBar: {fileID: 1972343393}
 --- !u!4 &1307857314

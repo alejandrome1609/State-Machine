@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-public class PlayerController : MonoBehaviour
+public class PlayerController : Character
 {
     public Animator animator;
     public CharacterController controller;
@@ -17,7 +17,6 @@ public class PlayerController : MonoBehaviour
     public float heavyAttackDuration = 3.6f;
     private float heavyAttackTimeRemaining = 0f;
     private bool chargeReleased = false;
-    public int health = 100;
     public float parryDuration = 0.08f;
     private float parryTimeRemaining = 0f;
     public BossController bossController;
@@ -26,7 +25,6 @@ public class PlayerController : MonoBehaviour
     private float attackHitTimeRemaining = 0f;
     private bool attackHitChecked = false;
     public int attackDamage = 10;
-    public float attackRange = 6.5f;
     public int heavyBaseDamage = 20;
     public float maxChargeTime = 1.8f;
     //same hit timing idea, but for the heavy attack.
@@ -46,17 +44,8 @@ public class PlayerController : MonoBehaviour
     private float parryFlashAlpha = 0f;
     public float blockProtectionDelay = 0.2f;
     private float blockTimeHeld = 0f;
-
-    //this is to check if the boss is close enough, grabs distance between boss and player, and if its greater than the attack range, then nothing happens and vice versa.
-    private void HitBoss(int damage)
-    {
-        float distance = Vector3.Distance(transform.position, boss.position);
-
-        if (distance <= attackRange)
-        {
-            bossController.TakeDamage(damage);
-        }
-    }
+    public PlayerWeapon weapon;
+    
     //different states our player can be in.
     private enum PlayerState
     {
@@ -71,7 +60,7 @@ public class PlayerController : MonoBehaviour
 
     private PlayerState currentState = PlayerState.Idle;
     //the boss calls this when its attack reaches the player, which we then decide if that hit gets parried, blocked, or takes full health.
-    public void TakeDamage(int damage)
+    public override void TakeDamage(int damage)
     {
         if (currentState == PlayerState.Dead)
         {
@@ -97,13 +86,13 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        health = health - damage;
+        base.TakeDamage(damage);
 
         if (health <= 0)
         {
-            health = 0;
             SetState(PlayerState.Dead);
         }
+
         healthBar.value = health;
     }
 
@@ -114,6 +103,7 @@ public class PlayerController : MonoBehaviour
         {
             return;
         }
+        weapon.EndAttack();
         //this allows leaving block to start a cooldown. rest is pretty self explanatory, just lots of math i had trouble balancing.
         if (currentState == PlayerState.Block)
         {
@@ -280,7 +270,7 @@ public class PlayerController : MonoBehaviour
                 if (attackHitTimeRemaining <= 0f)
                 {
                     attackHitChecked = true;
-                    HitBoss(attackDamage);
+                    weapon.BeginAttack(attackDamage, this);
                 }
             }
         }
@@ -342,7 +332,7 @@ public class PlayerController : MonoBehaviour
                 if (heavyHitTimeRemaining <= 0f)
                 {
                     heavyHitChecked = true;
-                    HitBoss(chargedDamage);
+                    weapon.BeginAttack(chargedDamage, this);
                 }
             }
 
