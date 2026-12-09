@@ -8,6 +8,7 @@ public class BossController : Character
     public NavMeshAgent agent;
     public Transform player;
     //same idea as the player, these are the different states the boss can be in.
+    //btw, switched this function to protected, which if you dont know, just lets this script and its child scripts access something, so our sword boss and rusher can use it without making it public to every other script, which i saw helps for not messing up your code pretty badly.
     protected enum BossState
     {
         Chase,

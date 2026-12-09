@@ -24,12 +24,18 @@ public class RusherBoss : BossController
     public Collider bodyCollider;
     public BossWeapon rushHitbox;
     private bool isFollowUp = false;
+    public override void GetParried()
+    {
+        //getting parried ends the combo, so the next rush starts fresh.
+        isFollowUp = false;
+        base.GetParried();
+    }
+    //the parent calls this whenever our state changes. boss only become still to the player during stun and recovery so rushing doesnt drag them around, which was a little annoying when testing.
     protected override void OnStateChanged()
     {
         bool ignorePlayer = true;
 
-        if (currentState == BossState.Stunned ||
-            currentState == BossState.Recover)
+        if (currentState == BossState.Stunned || currentState == BossState.Recover)
         {
             ignorePlayer = false;
         }
@@ -55,7 +61,7 @@ public class RusherBoss : BossController
             return;
         }
 
-        //ordinary contact only stops the second rush.
+        //normal contact only stops the second rush.
         if (isFollowUp == true)
         {
             isFollowUp = false;
@@ -73,7 +79,7 @@ public class RusherBoss : BossController
     public override float PrepareAttack()
     {
         needsReturnToPoint = false;
-        //the parent just turned us toward the player.
+        //the parent turns the boss toward the player.
         rushDirection = transform.forward;
         agent.updateRotation = false;
 
@@ -105,7 +111,6 @@ public class RusherBoss : BossController
             rushEndPoint = hit.position;
         }
         rushEndPoint.y = transform.position.y;
-        //stop slightly inside the boundary so the next warning has room.
         rushEndPoint = Vector3.MoveTowards(rushEndPoint,transform.position,0.6f);
 
         float distance = Vector3.Distance(transform.position, rushEndPoint);
@@ -181,7 +186,7 @@ public class RusherBoss : BossController
                 {
                     targetPoint = currentPoint + 1;
                 }
-
+                //wraps around the list, so north and west are still neighbors even though they're at opposite ends of the array.
                 if (targetPoint < 0)
                 {
                     targetPoint = points.Length - 1;

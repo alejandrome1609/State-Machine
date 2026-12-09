@@ -8,6 +8,7 @@ public class SwordBoss : BossController
     {
         weaponAnimator.speed = 0f;
     }
+    //override essentially gives this boss its own version of the parent's function and since the parent handles when to prepare, this script simply decides which sword attack to use.
     public override float PrepareAttack()
     {
         //restores the animation speed in case a parry froze it.
@@ -29,6 +30,7 @@ public class SwordBoss : BossController
     }
     public override void PerformAttack()
     {
+        //this means this sword boss instance, so the weapon knows which boss started the attack.
         weapon.BeginAttack(attackDamage, this);
     }
     public override void StopAttack()
