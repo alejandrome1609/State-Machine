@@ -3,7 +3,7 @@ using UnityEngine.AI;
 
 public class RusherBoss : BossController
 {
-    //assign these clockwise: north, east, south, west.
+    //assigns these clockwise: north, east, south, west.
     public Transform[] points = new Transform[4];
 
     public float relocationSpeed = 12f;
@@ -34,11 +34,7 @@ public class RusherBoss : BossController
             ignorePlayer = false;
         }
 
-        Physics.IgnoreCollision(
-            bodyCollider,
-            playerController.controller,
-            ignorePlayer
-        );
+        Physics.IgnoreCollision(bodyCollider,playerController.controller,ignorePlayer);
     }
     protected override BossState GetStateAfterAttack()
     {
@@ -48,15 +44,12 @@ public class RusherBoss : BossController
             isFollowUp = true;
             return BossState.Windup;
         }
-
-        //the sequence is finished, so recover.
         isFollowUp = false;
         return BossState.Recover;
     }
 
     public override void OnAttackHit()
     {
-        //a parry already changed us to stunned, also dont change states after the game has ended.
         if (currentState != BossState.Attack || isActiveAndEnabled == false)
         {
             return;
@@ -75,10 +68,7 @@ public class RusherBoss : BossController
         base.Start();
 
         //lets the player and rusher pass through each other.
-        Physics.IgnoreCollision(
-            bodyCollider,
-            playerController.controller
-        );
+        Physics.IgnoreCollision(bodyCollider,playerController.controller);
     }
     public override float PrepareAttack()
     {
@@ -107,7 +97,6 @@ public class RusherBoss : BossController
     {
         //look far ahead along the direction we saved during windup.
         rushEndPoint = transform.position + rushDirection * maxRushDistance;
-
         NavMeshHit hit;
 
         //if the straight route reaches a navmesh boundary, stop there.
@@ -115,8 +104,6 @@ public class RusherBoss : BossController
         {
             rushEndPoint = hit.position;
         }
-
-        //our arena is flat, so keep the boss at its current height.
         rushEndPoint.y = transform.position.y;
         //stop slightly inside the boundary so the next warning has room.
         rushEndPoint = Vector3.MoveTowards(rushEndPoint,transform.position,0.6f);
@@ -195,7 +182,6 @@ public class RusherBoss : BossController
                     targetPoint = currentPoint + 1;
                 }
 
-                //wrap around when we go past either end of the array.
                 if (targetPoint < 0)
                 {
                     targetPoint = points.Length - 1;

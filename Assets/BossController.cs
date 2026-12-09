@@ -23,13 +23,12 @@ public class BossController : Character
     protected float stateTimeRemaining = 0f;
     public PlayerController playerController;
     public int attackDamage = 10;
-    public float attackRange = 6.5f;
     public float stunDuration = 2f;
     public GameManager gameManager;
     public Slider healthBar;
     protected virtual void OnStateChanged()
     {
-        //child bosses can respond when their state changes.
+        
     }
     protected virtual BossState GetStateAfterAttack()
     {
@@ -38,11 +37,11 @@ public class BossController : Character
 
     public virtual void OnAttackHit()
     {
-        //most bosses dont need extra behavior after hitting the player.
+        
     }
     public virtual void UpdateWindup()
     {
-        //bosses can do something while preparing their attack.
+        
     }
     public virtual bool MoveIntoPosition()
     {
@@ -53,15 +52,15 @@ public class BossController : Character
     }
     public virtual void UpdateAttack()
     {
-        //bosses can do something each frame while attacking.
+        
     }
     public virtual void StopAnimation()
     {
-        //bosses with animations can decide how to stop them.
+        
     }
     public virtual void StopAttack()
     {
-        //each boss can stop its own attack behavior.
+        
     }
     public virtual float PrepareAttack()
     {
@@ -69,7 +68,7 @@ public class BossController : Character
     }
     public virtual void PerformAttack()
     {
-        //each boss type will decide what its attack does.
+        
     }
     //the player calls this when landing an attack, passing in how much damage it does.
     public override void TakeDamage(int damage)
@@ -99,7 +98,7 @@ public class BossController : Character
             return;
         }
 
-        //leaving Attack turns off whatever attack this boss was doing.
+        //leaving attack turns off whatever attack this boss was doing.
         if (currentState == BossState.Attack)
         {
             StopAttack();

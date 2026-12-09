@@ -51,7 +51,7 @@ public class BossWeapon : GenericThing
 
         if (hitPlayer != null)
         {
-            //mark the hit first, since TakeDamage could trigger a parry.
+            //mark the hit first, since takedamage could apparently trigger a parry.
             alreadyHit = true;
             hitPlayer.TakeDamage(damage);
             owner.OnAttackHit();
